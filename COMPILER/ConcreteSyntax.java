@@ -43,19 +43,16 @@ public class ConcreteSyntax {
 
 	// Implementation of the Recursive Descent Parser
 
-	public Program program() {
-		// Program --> main ( ) '{' Declarations Statements '}'
+		public Program program() {
+		// Program --> void main ( ) '{' Declarations Statements '}'
+		match("void");
 		match("main");
 		match("(");
 		match(")");
 		match("{");
 		Program p = new Program();
 		p.decpart = declarations();
-		Block b = new Block();
-		while (!token.getValue().equals("}")) {
-			b.blockmembers.addElement(statement());
-		}
-		p.body = b;
+		p.body = statements();
 		match("}");
 		return p;
 	}
@@ -136,12 +133,14 @@ public class ConcreteSyntax {
 		return s;
 	}
 
-	private Block statements() {
+		private Block statements() {
 		// Block --> '{' Statements '}'
 		Block b = new Block();
-		while (!token.getValue().equals("}")) {
+		while (!isEofToken(token) && !token.getValue().equals("}")) {
 			b.blockmembers.addElement(statement());
 		}
+		if (isEofToken(token))
+			throw new RuntimeException(SyntaxError("}"));
 		return b;
 	}
 
@@ -312,11 +311,15 @@ public class ConcreteSyntax {
 		return l;
 	}
 
-	private boolean isInteger(String s) {
+		private boolean isInteger(String s) {
 		boolean result = true;
 		for (int i = 0; i < s.length(); i++)
 			if ('0' > s.charAt(i) || '9' < s.charAt(i))
 				result = false;
 		return result;
+	}
+
+	private boolean isEofToken(Token t) {
+		return t == null || (t.getType().equals("Other") && t.getValue().isEmpty());
 	}
 }
